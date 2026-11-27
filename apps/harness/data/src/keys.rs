@@ -9,8 +9,9 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 /// The names the file and the environment carry.
-pub const NAMES: [&str; 4] = [
+pub const NAMES: [&str; 5] = [
     "OPENROUTER_API_KEY",
+    "AIMLAPI_API_KEY",
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
     "OLLAMA_HOST",
@@ -20,6 +21,7 @@ pub const NAMES: [&str; 4] = [
 pub fn var_for(provider: &str) -> Option<&'static str> {
     match provider {
         "openrouter" => Some("OPENROUTER_API_KEY"),
+        "aimlapi" => Some("AIMLAPI_API_KEY"),
         "anthropic" => Some("ANTHROPIC_API_KEY"),
         "openai" => Some("OPENAI_API_KEY"),
         _ => None,

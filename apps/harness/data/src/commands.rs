@@ -256,6 +256,7 @@ pub fn approve(shared: &Arc<Shared>, id: &str, choice: &str) -> bool {
 fn provider_name(provider: &str) -> &'static str {
     match provider {
         "openrouter" => "OpenRouter",
+        "aimlapi" => "AI/ML API",
         "anthropic" => "Anthropic",
         "openai" => "OpenAI",
         _ => "That provider",

@@ -266,3 +266,55 @@ fn a_shorter_ureq_deadline_keeps_its_reason() {
     ));
     peer.closed();
 }
+
+fn aimlapi_sources(keys: &Keys) -> Sources<'_> {
+    Sources {
+        keys,
+        ollama_up: false,
+        catalog: &[],
+        openrouter_base: OPENROUTER,
+    }
+}
+
+#[test]
+fn aimlapi_models_need_their_own_key() {
+    let mut keys = Keys::default();
+    let without = models(&aimlapi_sources(&keys));
+    let ours: Vec<_> = without.iter().filter(|m| m.provider == "aimlapi").collect();
+    assert_eq!(ours.len(), AIMLAPI_MODELS.len());
+    assert!(ours.iter().all(|m| !m.available));
+    keys.set("AIMLAPI_API_KEY", "test-only-not-a-key").unwrap();
+    let with = models(&aimlapi_sources(&keys));
+    assert!(with
+        .iter()
+        .filter(|m| m.provider == "aimlapi")
+        .all(|m| m.available));
+    assert!(with
+        .iter()
+        .filter(|m| m.provider != "aimlapi" && m.provider != "mock")
+        .all(|m| !m.available));
+}
+
+#[test]
+fn aimlapi_routes_to_its_fixed_host_with_the_bearer_key() {
+    let mut keys = Keys::default();
+    assert!(route(
+        "aimlapi:openai/gpt-4o-mini",
+        "aimlapi",
+        &aimlapi_sources(&keys)
+    )
+    .is_err());
+    keys.set("AIMLAPI_API_KEY", "test-only-not-a-key").unwrap();
+    // A base URL meant for another provider never reaches this route.
+    let src = Sources {
+        openrouter_base: "http://127.0.0.1:9",
+        ..aimlapi_sources(&keys)
+    };
+    let Ok(Route::OpenAi(e)) = route("aimlapi:openai/gpt-4o-mini", "aimlapi", &src) else {
+        panic!("not an OpenAI-compatible route");
+    };
+    assert_eq!(e.base, "https://api.aimlapi.com/v1");
+    assert_eq!(e.model, "openai/gpt-4o-mini");
+    assert_eq!(e.key.as_deref(), Some("test-only-not-a-key"));
+    assert!(e.headers.is_empty());
+}

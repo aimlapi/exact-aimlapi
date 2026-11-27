@@ -89,7 +89,7 @@ component Harness
   state commands = [
     Cmd(name="/help", help="what this harness can do"),
     Cmd(name="/model", help="choose a model (ctrl+o)"),
-    Cmd(name="/key", help="add an API key: OpenRouter, Anthropic, OpenAI"),
+    Cmd(name="/key", help="add an API key: OpenRouter, AI/ML API, Anthropic, OpenAI"),
     Cmd(name="/clear", help="start over"),
     Cmd(name="/stress", help="flood the scrollback (try /stress 2000, or /stress 500 paced)"),
     Cmd(name="/image", help="an image: kitty, iTerm2 or half-blocks"),
@@ -363,6 +363,8 @@ component Harness
         row gap="2ch" margin-top="1lh"
           button appearance="none" press=pickKeyFor("openrouter") testId="key-openrouter" white-space="pre"
             text (keyFor == "openrouter" ? "● OpenRouter" : "○ OpenRouter")
+          button appearance="none" press=pickKeyFor("aimlapi") testId="key-aimlapi" white-space="pre"
+            text (keyFor == "aimlapi" ? "● AI/ML API" : "○ AI/ML API")
           button appearance="none" press=pickKeyFor("anthropic") testId="key-anthropic" white-space="pre"
             text (keyFor == "anthropic" ? "● Anthropic" : "○ Anthropic")
           button appearance="none" press=pickKeyFor("openai") testId="key-openai" white-space="pre"

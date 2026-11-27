@@ -33,6 +33,19 @@ pub const CLAUDE: [(&str, &str); 3] = [
 /// OpenRouter's API.
 pub const OPENROUTER: &str = "https://openrouter.ai/api/v1";
 
+/// AI/ML API's OpenAI-compatible endpoint. The key is only ever sent here.
+pub const AIMLAPI: &str = "https://api.aimlapi.com/v1";
+
+/// The AI/ML API chat models offered (`type: openai/chat-completions` in
+/// its catalog, `GET /v1/models`): the first is the one picked for a new key.
+pub const AIMLAPI_MODELS: [(&str, &str); 5] = [
+    ("openai/gpt-4o-mini", "GPT-4o Mini"),
+    ("openai/gpt-4o", "GPT-4o"),
+    ("anthropic/claude-sonnet-4.6", "Claude Sonnet 4.6"),
+    ("google/gemini-2.5-flash", "Gemini 2.5 Flash"),
+    ("deepseek/deepseek-chat", "DeepSeek Chat"),
+];
+
 const CONNECT: Duration = Duration::from_secs(30);
 /// The longest one socket read waits before looking at the cancel flag.
 const SLICE: Duration = Duration::from_millis(200);
@@ -258,6 +271,15 @@ pub fn models(src: &Sources<'_>) -> Vec<ModelChoice> {
         available: openrouter,
         ..c.clone()
     }));
+    let aimlapi = src.keys.has("AIMLAPI_API_KEY");
+    for (id, label) in AIMLAPI_MODELS {
+        out.push(ModelChoice {
+            id: format!("aimlapi:{id}"),
+            label: format!("AI/ML API: {label}"),
+            provider: "aimlapi".into(),
+            available: aimlapi,
+        });
+    }
     out
 }
 
@@ -343,6 +365,11 @@ pub fn route(id: &str, provider: &str, src: &Sources<'_>) -> Result<Route, Strin
             e.extra = serde_json::json!({"usage": {"include": true}});
             Ok(Route::OpenAi(e))
         }
+        "aimlapi" => Ok(Route::OpenAi(endpoint(
+            AIMLAPI.into(),
+            Some(key(keys, "AIMLAPI_API_KEY")?),
+            id.trim_start_matches("aimlapi:"),
+        ))),
         "ollama" => Ok(Route::OpenAi(endpoint(
             format!("{}/v1", ollama_host(keys)),
             None,
