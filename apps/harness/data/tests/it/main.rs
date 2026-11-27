@@ -2,6 +2,7 @@
 //! one launch. `tests/http.rs` stays its own binary: it sets `OLLAMA_HOST` and
 //! `EXACT_HARNESS_OLLAMA_MODEL`, which the module reads while other tests run it.
 
+mod aimlapi;
 mod openrouter;
 mod runner;
 mod screen;

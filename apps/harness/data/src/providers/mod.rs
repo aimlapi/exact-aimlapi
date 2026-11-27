@@ -33,6 +33,22 @@ pub const CLAUDE: [(&str, &str); 3] = [
 /// OpenRouter's API.
 pub const OPENROUTER: &str = "https://openrouter.ai/api/v1";
 
+/// AI/ML API's OpenAI-compatible API. Its key goes to this host only:
+/// `OPENAI_BASE_URL` does not move it.
+pub const AIMLAPI: &str = "https://api.aimlapi.com/v1";
+
+/// The AI/ML API models offered: chat completions with tools and
+/// streaming in its catalog (`GET /v1/models?include=all`), the first
+/// chosen when its key arrives.
+pub const AIMLAPI_MODELS: [(&str, &str); 6] = [
+    ("anthropic/claude-sonnet-5.5", "Claude Sonnet 5.5"),
+    ("openai/gpt-5-5", "GPT-5.5"),
+    ("google/gemini-3.8-flash", "Gemini 3.8 Flash"),
+    ("anthropic/claude-opus-5.5", "Claude Opus 5.5"),
+    ("deepseek/deepseek-v4.1-flash", "DeepSeek V4.1 Flash"),
+    ("openai/gpt-5.4-mini", "GPT-5.4 Mini"),
+];
+
 const CONNECT: Duration = Duration::from_secs(30);
 /// The longest one socket read waits before looking at the cancel flag.
 const SLICE: Duration = Duration::from_millis(200);
@@ -196,6 +212,7 @@ pub struct Sources<'a> {
     pub ollama_up: bool,
     pub catalog: &'a [ModelChoice],
     pub openrouter_base: &'a str,
+    pub aimlapi_base: &'a str,
 }
 
 fn openai_model() -> String {
@@ -222,7 +239,8 @@ pub fn ollama_host(keys: &Keys) -> String {
 }
 
 /// Every model: the direct providers (mock, Anthropic, OpenAI, Ollama),
-/// then OpenRouter's catalog, each available when its key is set.
+/// AI/ML API's, then OpenRouter's catalog, each available when its key
+/// is set.
 pub fn models(src: &Sources<'_>) -> Vec<ModelChoice> {
     let mut out = vec![ModelChoice {
         id: "mock".into(),
@@ -253,6 +271,15 @@ pub fn models(src: &Sources<'_>) -> Vec<ModelChoice> {
         provider: "ollama".into(),
         available: src.keys.has("OLLAMA_HOST") || src.ollama_up,
     });
+    let aimlapi = src.keys.has("AIMLAPI_API_KEY");
+    for (id, label) in AIMLAPI_MODELS {
+        out.push(ModelChoice {
+            id: format!("aimlapi:{id}"),
+            label: format!("AI/ML API: {label}"),
+            provider: "aimlapi".into(),
+            available: aimlapi,
+        });
+    }
     let openrouter = src.keys.has("OPENROUTER_API_KEY");
     out.extend(src.catalog.iter().map(|c| ModelChoice {
         available: openrouter,
@@ -343,6 +370,11 @@ pub fn route(id: &str, provider: &str, src: &Sources<'_>) -> Result<Route, Strin
             e.extra = serde_json::json!({"usage": {"include": true}});
             Ok(Route::OpenAi(e))
         }
+        "aimlapi" => Ok(Route::OpenAi(endpoint(
+            src.aimlapi_base.to_string(),
+            Some(key(keys, "AIMLAPI_API_KEY")?),
+            id.trim_start_matches("aimlapi:"),
+        ))),
         "ollama" => Ok(Route::OpenAi(endpoint(
             format!("{}/v1", ollama_host(keys)),
             None,

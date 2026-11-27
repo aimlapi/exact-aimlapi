@@ -217,6 +217,8 @@ pub struct State {
     pub catalog: Vec<ModelChoice>,
     /// OpenRouter's API (a test points it at a local server).
     pub openrouter_base: String,
+    /// AI/ML API's API (a test points it at a local server).
+    pub aimlapi_base: String,
     /// `~/.config/exact-harness`, when there is one.
     pub config_dir: Option<std::path::PathBuf>,
     /// Whether background requests (the catalog, the Ollama probe) run.
@@ -299,6 +301,7 @@ impl State {
             ollama_up: self.ollama_up,
             catalog: &self.catalog,
             openrouter_base: &self.openrouter_base,
+            aimlapi_base: &self.aimlapi_base,
         }
     }
 

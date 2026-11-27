@@ -258,6 +258,7 @@ fn provider_name(provider: &str) -> &'static str {
         "openrouter" => "OpenRouter",
         "anthropic" => "Anthropic",
         "openai" => "OpenAI",
+        "aimlapi" => "AI/ML API",
         _ => "That provider",
     }
 }

@@ -266,3 +266,52 @@ fn a_shorter_ureq_deadline_keeps_its_reason() {
     ));
     peer.closed();
 }
+
+fn aimlapi_sources(keys: &Keys) -> Sources<'_> {
+    Sources {
+        keys,
+        ollama_up: false,
+        catalog: &[],
+        openrouter_base: OPENROUTER,
+        aimlapi_base: AIMLAPI,
+    }
+}
+
+#[test]
+fn aimlapi_models_are_listed_and_need_their_key() {
+    let mut keys = Keys::default();
+    let listed = |keys: &Keys| -> Vec<ModelChoice> {
+        models(&aimlapi_sources(keys))
+            .into_iter()
+            .filter(|m| m.provider == "aimlapi")
+            .collect()
+    };
+    let without = listed(&keys);
+    assert_eq!(without.len(), AIMLAPI_MODELS.len());
+    assert!(without.iter().all(|m| !m.available));
+    assert_eq!(without[0].id, "aimlapi:anthropic/claude-sonnet-5.5");
+    assert_eq!(without[0].label, "AI/ML API: Claude Sonnet 5.5");
+    keys.set("AIMLAPI_API_KEY", "aiml-TESTONLY-key").unwrap();
+    assert!(listed(&keys).iter().all(|m| m.available));
+    assert_eq!(crate::keys::var_for("aimlapi"), Some("AIMLAPI_API_KEY"));
+}
+
+#[test]
+fn aimlapi_routes_to_its_own_host_with_only_its_key() {
+    let mut keys = Keys::default();
+    let src = aimlapi_sources(&keys);
+    let missing = route("aimlapi:openai/gpt-5-5", "aimlapi", &src).err();
+    assert_eq!(missing.as_deref(), Some("AIMLAPI_API_KEY is not set"));
+    keys.set("AIMLAPI_API_KEY", "aiml-TESTONLY-key").unwrap();
+    keys.set("OPENROUTER_API_KEY", "sk-or-TESTONLY-other")
+        .unwrap();
+    let Ok(Route::OpenAi(e)) = route("aimlapi:openai/gpt-5-5", "aimlapi", &aimlapi_sources(&keys))
+    else {
+        panic!("not an OpenAI-compatible route");
+    };
+    assert_eq!(e.base, "https://api.aimlapi.com/v1");
+    assert_eq!(e.key.as_deref(), Some("aiml-TESTONLY-key"));
+    assert_eq!(e.model, "openai/gpt-5-5");
+    assert!(e.headers.is_empty());
+    assert_eq!(e.extra, serde_json::json!({}));
+}

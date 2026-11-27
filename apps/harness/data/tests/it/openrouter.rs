@@ -136,6 +136,7 @@ fn an_openrouter_turn_end_to_end() {
         config_dir: Some(dir.clone()),
         openrouter_base: base,
         network: false,
+        ..Options::default()
     });
     assert!(ack(&mut h, "setModel", &["mock"]));
     assert!(ack(&mut h, "setKey", &["openrouter", KEY]));
@@ -215,6 +216,7 @@ fn an_interrupt_stops_a_stalled_stream_at_once() {
         config_dir: None,
         openrouter_base: base,
         network: false,
+        ..Options::default()
     });
     assert!(ack(&mut h, "setKey", &["openrouter", KEY]));
     assert!(ack(&mut h, "setModel", &["openrouter:openrouter/auto"]));

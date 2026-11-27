@@ -119,6 +119,8 @@ pub struct Options {
     pub config_dir: Option<std::path::PathBuf>,
     /// OpenRouter's API base.
     pub openrouter_base: String,
+    /// AI/ML API's API base.
+    pub aimlapi_base: String,
     /// Fetch OpenRouter's catalog and probe Ollama in the background.
     pub network: bool,
 }
@@ -128,6 +130,7 @@ impl Default for Options {
         Options {
             config_dir: keys::default_dir(),
             openrouter_base: providers::OPENROUTER.into(),
+            aimlapi_base: providers::AIMLAPI.into(),
             network: true,
         }
     }
@@ -187,6 +190,7 @@ impl Harness {
             keys,
             catalog,
             openrouter_base: options.openrouter_base.clone(),
+            aimlapi_base: options.aimlapi_base.clone(),
             config_dir: options.config_dir.clone(),
             network: options.network,
             ..State::default()
