@@ -315,3 +315,28 @@ fn aimlapi_routes_to_its_own_host_with_only_its_key() {
     assert!(e.headers.is_empty());
     assert_eq!(e.extra, serde_json::json!({}));
 }
+
+#[test]
+fn aimlapi_is_the_default_only_when_no_other_provider_has_a_key() {
+    if std::env::var_os("EXACT_HARNESS_MODEL").is_some() {
+        return;
+    }
+    let start = |pairs: &[(&str, &str)]| {
+        let mut keys = Keys::default();
+        for (name, value) in pairs {
+            keys.set(name, value).unwrap();
+        }
+        default_model(&models(&aimlapi_sources(&keys)))
+    };
+    let aiml = ("AIMLAPI_API_KEY", "aiml-TESTONLY-key");
+    assert_eq!(start(&[]), "mock");
+    assert_eq!(start(&[aiml]), "aimlapi:anthropic/claude-sonnet-5.5");
+    assert_eq!(
+        start(&[aiml, ("ANTHROPIC_API_KEY", "sk-ant-TESTONLY")]),
+        CLAUDE[0].0
+    );
+    assert_eq!(
+        start(&[aiml, ("OPENAI_API_KEY", "sk-TESTONLY")]),
+        openai_model()
+    );
+}

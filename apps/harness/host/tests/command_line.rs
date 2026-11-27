@@ -15,7 +15,12 @@ fn harness(name: &str, model: &str, args: &[&str]) -> Output {
     // The mock's tour reads a small file, then asks to run a command.
     std::fs::write(home.0.join("notes.txt"), "a small file\n").unwrap();
     let mut command = Command::new(env!("CARGO_BIN_EXE_harness"));
-    for key in ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"] {
+    for key in [
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "AIMLAPI_API_KEY",
+    ] {
         command.env_remove(key);
     }
     command
