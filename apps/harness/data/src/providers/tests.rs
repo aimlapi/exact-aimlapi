@@ -318,3 +318,19 @@ fn aimlapi_routes_to_its_fixed_host_with_the_bearer_key() {
     assert_eq!(e.key.as_deref(), Some("test-only-not-a-key"));
     assert!(e.headers.is_empty());
 }
+
+#[test]
+fn aimlapi_is_the_default_only_after_the_other_providers() {
+    let mut keys = Keys::default();
+    keys.set("AIMLAPI_API_KEY", "test-only-not-a-key").unwrap();
+    if env("EXACT_HARNESS_MODEL").is_none() {
+        let list = models(&aimlapi_sources(&keys));
+        assert_eq!(default_model(&list), "aimlapi:openai/gpt-4o-mini");
+        keys.set("OPENAI_API_KEY", "test-only-not-a-key").unwrap();
+        let list = models(&aimlapi_sources(&keys));
+        assert_eq!(
+            default_model(&list),
+            list.iter().find(|m| m.provider == "openai").unwrap().id
+        );
+    }
+}

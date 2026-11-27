@@ -284,7 +284,7 @@ pub fn models(src: &Sources<'_>) -> Vec<ModelChoice> {
 }
 
 /// The model to start with: `EXACT_HARNESS_MODEL`, else the first
-/// provider with a key, else the mock.
+/// provider with a key (AI/ML API after the others), else the mock.
 pub fn default_model(models: &[ModelChoice]) -> String {
     if let Some(m) = env("EXACT_HARNESS_MODEL") {
         if models.iter().any(|c| c.id == m) {
@@ -309,6 +309,12 @@ pub fn default_model(models: &[ModelChoice]) -> String {
             .cloned()
             .collect();
         return crate::catalog::default_model(&catalog);
+    }
+    if models
+        .iter()
+        .any(|m| m.provider == "aimlapi" && m.available)
+    {
+        return format!("aimlapi:{}", AIMLAPI_MODELS[0].0);
     }
     "mock".into()
 }
